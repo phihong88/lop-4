@@ -243,6 +243,7 @@ svg.shade,svg.angle,svg.chart{max-width:100%;height:auto;margin:8px auto;display
 .fc.flip .in{transform:rotateY(180deg)}
 .fc .s{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;font-size:clamp(20px,3vw,28px);font-weight:800;line-height:1.4;overflow:auto}
 .fc .s1{background:linear-gradient(135deg,#dbeafe,#e0e7ff);color:#1e3a8a;border:3px solid #93c5fd}
+.fc .s>div{max-width:100%}.fc .s .fr{font-size:.95em}.sheet .exp .fr,.hintbox .fr,.rv .fr,.box .fr{font-size:.95em}
 .fc .s2{background:linear-gradient(135deg,#dcfce7,#fef9c3);color:#14532d;transform:rotateY(180deg);border:3px solid #86efac;white-space:pre-line}
 .tv .fc .s1{background:linear-gradient(135deg,#fce7f3,#fae8ff);color:#831843;border-color:#f9a8d4}
 .mfoot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
@@ -557,7 +558,7 @@ frac(L){
      return mk('frac',`Chọn dấu thích hợp:<br><span class="big">${FR(a,d1)} <b class="qbox">?</b> ${FR(b,d2)}</span>`,s,{mcOnly:true,choices:['>','<','='],ex:`Quy đồng: ${a}/${d1} = ${a*k}/${d2}\nSo sánh tử số: ${a*k} ${s} ${b} → ${a}/${d1} ${s} ${b}/${d2}`})}
    const n=R(1,9);let d1=R(2,12),d2=R(2,12);if(d1===d2)d2++;const s=d1<d2?'>':'<';
    return mk('frac',`Chọn dấu thích hợp:<br><span class="big">${FR(n,d1)} <b class="qbox">?</b> ${FR(n,d2)}</span>`,s,{mcOnly:true,choices:['>','<','='],ex:`Hai phân số cùng tử số, mẫu số nào bé hơn thì phân số đó lớn hơn.\n${n}/${d1} ${s} ${n}/${d2}`})}
- case 9:{const[a,d1]=simpleFrac(6),k=R(2,5),d2=d1*k,b=R(1,d2-1);return mk('frac',`Quy đồng mẫu số hai phân số ${FR(a,d1)} và ${FR(b,d2)}.<br>Phân số ${FR(a,d1)} sau khi quy đồng là:`,fs(a*k,d2),{kind:'frac',exact:true,wrong:[fs(a,d2),fs(a+k,d2),fs(a*k,d1)],ex:`Mẫu số chung là ${d2} (vì ${d2} : ${d1} = ${k}).\n${a}/${d1} = ${a}×${k} / ${d1}×${k} = ${a*k}/${d2}`})}
+ case 9:{const[a,d1]=simpleFrac(6),k=R(2,5),d2=d1*k,b=R(1,d2-1);return mk('frac',`Quy đồng mẫu số hai phân số ${FR(a,d1)} và ${FR(b,d2)}.<br>Phân số ${FR(a,d1)} sau khi quy đồng là:`,fs(a*k,d2),{kind:'frac',exact:true,wrong:[fs(a,d2),fs(a+k,d2),fs(a*k,d1)],ex:`Mẫu số chung là ${d2} (vì ${d2} : ${d1} = ${k}).\n${a}/${d1} = ${FR(a+' × '+k,d1+' × '+k)} = ${a*k}/${d2}`})}
  case 10:{const[a,b]=simpleFrac(9),[c,d]=simpleFrac(9);const[rn,rd]=red(a*c,b*d);if(rd===1)return G.frac(L);return mk('frac',`<span class="big">${FR(a,b)} × ${FR(c,d)} = ?</span>`,fs(rn,rd),{kind:'frac',wrong:[fs(a*d,b*c),fs(a+c,b+d),fs(a*c,b+d)],ex:`Tử số nhân tử số, mẫu số nhân mẫu số:\n${a}/${b} × ${c}/${d} = ${a*c}/${b*d}${rn!==a*c?` = ${rn}/${rd}`:''}`})}
  case 11:{const[a,b]=simpleFrac(9),[c,d]=simpleFrac(9);const[rn,rd]=red(a*d,b*c);if(rd===1)return G.frac(L);return mk('frac',`<span class="big">${FR(a,b)} : ${FR(c,d)} = ?</span>`,fs(rn,rd),{kind:'frac',wrong:[fs(a*c,b*d),fs(b*c,a*d),fs(a+d,b+c)],ex:`Nhân với phân số thứ hai đảo ngược:\n${a}/${b} : ${c}/${d} = ${a}/${b} × ${d}/${c} = ${a*d}/${b*c}${rn!==a*d?` = ${rn}/${rd}`:''}`})}
  case 12:{const[a,b]=simpleFrac(9),M=b*R(2,15),v=M/b*a;const ctx=pick([['Lớp 4C3 có',' học sinh, trong đó','số học sinh là học sinh nữ. Hỏi lớp có bao nhiêu học sinh nữ?','học sinh'],['Bản em có',' con trâu,','số trâu đang ở trên nương. Hỏi có bao nhiêu con trâu ở trên nương?','con'],['Một kho có',' kg ngô, đã chuyển đi','số ngô. Hỏi đã chuyển đi bao nhiêu ki-lô-gam ngô?','kg']]);
@@ -757,7 +758,7 @@ const frv=x=>{const[a,b]=x.split('/').map(Number);return a/b};
 const ansHTML=x=>isFr(x)?FR(...x.split('/')):typeof x==='number'?F(x):String(x);
 function makeChoices(q){
  if(q.choices)return shuffle([...new Set(q.choices)]);
- if(q.kind==='frac'){const out=new Set([q.a]);const ok=c=>isFr(c)&&!c.startsWith('0/')&&!c.endsWith('/0')&&(q.exact?c!==q.a:Math.abs(frv(c)-frv(q.a))>1e-9);
+ if(q.kind==='frac'){const out=new Set([q.a]);const ok=c=>isFr(c)&&!c.startsWith('0/')&&!c.endsWith('/0')&&(()=>{const[n,d]=c.split('/').map(Number);return n%d!==0})()&&(q.exact?c!==q.a:Math.abs(frv(c)-frv(q.a))>1e-9);
   for(const c of [...(q.wrong||[])])if(ok(c)&&out.size<4)out.add(c);
   const[n,d]=q.a.split('/').map(Number);for(const c of shuffle([fs(n+1,d),fs(n,d+1),fs(d,n),fs(n+2,d),fs(n*2,d),fs(Math.max(1,n-1),d+2)]))if(ok(c)&&out.size<4)out.add(c);
   let k=3;while(out.size<4){out.add(fs(n+k,d+k));k++}return shuffle([...out])}
@@ -807,6 +808,9 @@ const CLASSIFY={
  ]
 };
 
+/* ===== HIỂN THỊ PHÂN SỐ ĐÚNG KIỂU TIỂU HỌC =====
+   Mọi chuỗi dạng 3/4 hoặc a/b trong văn bản hiển thị đều được đổi thành phân số tử trên – mẫu dưới. */
+function fmtFr(s){return String(s).split(/(<[^>]*>)/).map(p=>p.startsWith('<')?p:p.replace(/(^|[^\w\/])(\d+|[a-d])\/(\d+|[a-d])(?![\w\/])/g,(m,pre,n,d)=>pre+FR(n,d))).join('')}
 /* ===== GỢI Ý THEO TỪNG CÂU ===== */
 const UNIT_FACTS=[[/tấn/,'1 tấn = 10 tạ = 100 yến = 1 000 kg'],[/tạ/,'1 tạ = 10 yến = 100 kg'],[/yến/,'1 yến = 10 kg'],[/(^|\s)g(\s|$)/,'1 kg = 1 000 g'],[/giây/,'1 phút = 60 giây'],[/giờ/,'1 giờ = 60 phút'],[/thế kỉ thứ mấy/,'Từ năm 1 đến năm 100 là thế kỉ I; cứ thêm 100 năm là sang thế kỉ mới. Năm tròn trăm (như năm 1900) là năm cuối của thế kỉ.'],[/thế kỉ(?! thứ)/,'1 thế kỉ = 100 năm'],[/tháng/,'1 năm = 12 tháng'],[/nhuận/,'Năm nhuận nhiều hơn năm thường 1 ngày (tháng Hai có 29 ngày).'],[/năm thường/i,'Cộng số ngày của 12 tháng; năm thường tháng Hai có 28 ngày.'],[/(^|[^dcm])m²/,'1 m² = 100 dm² = 10 000 cm²'],[/dm²/,'1 dm² = 100 cm²'],[/mm²/,'1 cm² = 100 mm²']];
 const HANG_DUOI={'nghìn':'trăm','chục nghìn':'nghìn','trăm nghìn':'chục nghìn'};
@@ -862,7 +866,7 @@ function hintFor(q){
  }
  return TIPS[q.t]||'';
 }
-if(typeof module!=='undefined')module.exports={hintFor,G,genQ,makeChoices,TOPICS,TV_TOPICS,F,tfGen,CLASSIFY,checkInput,sameAns,ansHTML,CAU,fullCau};
+if(typeof module!=='undefined')module.exports={fmtFr,hintFor,G,genQ,makeChoices,TOPICS,TV_TOPICS,F,tfGen,CLASSIFY,checkInput,sameAns,ansHTML,CAU,fullCau};
 
 /* ===== NỘI DUNG ÔN TẬP ===== */
 function DT(a,op,b,r,extra){const L=[String(a),op+' '+String(b)];const w=Math.max(...L.map(x=>x.length),String(r).length)+1;const pad=x=>x.padStart(w);let s=pad(L[0])+'\n'+pad(L[1])+'\n'+'‾'.repeat(w)+'\n';if(extra){extra.forEach(e=>s+=pad(e)+'\n');s+='‾'.repeat(w)+'\n'}return`<span class="dt">${s+pad(String(r))}</span>`}
@@ -1014,7 +1018,7 @@ let CLEAN=[];function cleanup(){CLEAN.forEach(f=>{try{f()}catch(e){}});CLEAN=[];
 let KEY=null;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#nextBtn')){e.preventDefault();$('#nextBtn').click();return}if(KEY)KEY(e)});
 function closeSheet(){const s=$('#sheet');if(s)s.remove()}
-function sheet(ok,title,html,onNext,btn='Tiếp tục ➜'){closeSheet();const d=document.createElement('div');d.id='sheet';d.className='sheet '+(ok?'ok':'no');d.innerHTML=`<div class="in"><div class="big">${title}</div><div class="exp">${html}</div><button class="btn ${ok?'b-green':'b-blue'}" id="nextBtn">${btn}</button></div>`;document.body.appendChild(d);$('#nextBtn').onclick=()=>{SFX.click();closeSheet();onNext()}}
+function sheet(ok,title,html,onNext,btn='Tiếp tục ➜'){closeSheet();const d=document.createElement('div');d.id='sheet';d.className='sheet '+(ok?'ok':'no');d.innerHTML=`<div class="in"><div class="big">${title}</div><div class="exp">${fmtFr(html)}</div><button class="btn ${ok?'b-green':'b-blue'}" id="nextBtn">${btn}</button></div>`;document.body.appendChild(d);$('#nextBtn').onclick=()=>{SFX.click();closeSheet();onNext()}}
 function starsTxt(n,max=3){return'★'.repeat(n)+'☆'.repeat(max-n)}
 
 /* ---- pháo giấy ---- */
@@ -1075,7 +1079,7 @@ function renderCards(){const s=NAV.subj,L=LESSONS[s],all=L.flatMap(x=>x.cards);
  $$('.gcard').forEach(b=>b.onclick=()=>{SFX.click();const i=b.dataset.i;i==='all'?flashcards('Tất cả thẻ – '+SNAME[s],shuffle(all),s):flashcards(L[+i].title,L[+i].cards,s)})}
 function flashcards(title,list,s){
  let cards=list.slice(),i=0;const m=document.createElement('div');m.className='modal '+s;
- const draw=()=>{m.innerHTML=`<div class="mbox"><div class="mhead"><span>🃏 ${title}</span><button class="xbtn" id="fcX">✕</button></div><div class="fc" id="fc"><div class="in"><div class="s s1">${cards[i][0]}</div><div class="s s2">${cards[i][1]}</div></div></div><div class="mfoot"><button class="btn b-gray" id="fcP">◀</button><span style="font-weight:800">${i+1} / ${cards.length}</span><button class="btn b-gray" id="fcS" title="Xáo trộn">🔀</button><button class="btn b-gray" id="fcN">▶</button></div></div>`;
+ const draw=()=>{m.innerHTML=`<div class="mbox"><div class="mhead"><span>🃏 ${title}</span><button class="xbtn" id="fcX">✕</button></div><div class="fc" id="fc"><div class="in"><div class="s s1"><div>${fmtFr(cards[i][0])}</div></div><div class="s s2"><div>${fmtFr(cards[i][1])}</div></div></div></div><div class="mfoot"><button class="btn b-gray" id="fcP">◀</button><span style="font-weight:800">${i+1} / ${cards.length}</span><button class="btn b-gray" id="fcS" title="Xáo trộn">🔀</button><button class="btn b-gray" id="fcN">▶</button></div></div>`;
   const fc=$('#fc');let sx=null;fc.onpointerdown=e=>sx=e.clientX;fc.onpointerup=e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50){e.clientX<sx?nx(1):nx(-1)}else{fc.classList.toggle('flip');SFX.flip()}sx=null};
   $('#fcP').onclick=()=>nx(-1);$('#fcN').onclick=()=>nx(1);$('#fcS').onclick=()=>{cards=shuffle(cards);i=0;SFX.click();draw()};$('#fcX').onclick=close};
  const nx=d=>{i=(i+d+cards.length)%cards.length;SFX.click();draw()};
@@ -1095,7 +1099,7 @@ function practice(L,s){
  const next=()=>{if(P.i>=P.n){const st=P.ok===5?1:0;addStars(st);box.innerHTML=`<div class="prac" style="text-align:center"><div style="font-size:26px;font-weight:900">${P.ok===5?'🏆 Xuất sắc!':P.ok>=3?'👍 Khá lắm!':'💪 Cố gắng thêm nhé!'}</div><div style="font-size:20px;font-weight:700;margin:6px 0">Đúng ${P.ok}/${P.n} câu${st?' · +1 ⭐':''}</div><button class="btn ${s==='tv'?'b-pink':'b-blue'}" id="again">🔁 Luyện lại</button></div>`;$('#again').onclick=()=>practice(L,s);(P.ok>=4?SFX.win:SFX.end)();if(P.ok===5)confetti();return}
   const lv=L.level?Math.min(3,L.level+(P.i>=3?1:0)):(P.i<2?1:P.i<4?2:3);const q=G[pick(L.topics)](lv);const cs=makeChoices(q);
   box.innerHTML=`<div class="prac"><div class="ph"><span>✍️ Câu ${P.i+1}/${P.n}</span><span>✅ ${P.ok}</span></div><div class="qtext" style="text-align:center;font-size:22px">${q.q}</div>${choicesHTML(cs)}<div id="pfb"></div></div>`;
-  bindChoices(box,q,cs,ok=>{if(ok){P.ok++;SFX.ok()}else SFX.bad();$('#pfb').innerHTML=`<div class="box ${ok?'example':'rule'}" style="white-space:pre-line"><h4>${ok?pick(PRAISE):'Chưa đúng – đáp án: '+ansHTML(q.a)+(q.unit?' '+q.unit:'')}</h4>${q.ex}</div><div style="text-align:right"><button class="btn ${s==='tv'?'b-pink':'b-blue'}" id="pn">${P.i+1<P.n?'Câu tiếp ➜':'Xem kết quả'}</button></div>`;$('#pn').onclick=()=>{SFX.click();P.i++;next()};$('#pn').scrollIntoView({behavior:'smooth',block:'nearest'})})};
+  bindChoices(box,q,cs,ok=>{if(ok){P.ok++;SFX.ok()}else SFX.bad();$('#pfb').innerHTML=`<div class="box ${ok?'example':'rule'}" style="white-space:pre-line"><h4>${ok?pick(PRAISE):'Chưa đúng – đáp án: '+ansHTML(q.a)+(q.unit?' '+q.unit:'')}</h4>${fmtFr(q.ex)}</div><div style="text-align:right"><button class="btn ${s==='tv'?'b-pink':'b-blue'}" id="pn">${P.i+1<P.n?'Câu tiếp ➜':'Xem kết quả'}</button></div>`;$('#pn').onclick=()=>{SFX.click();P.i++;next()};$('#pn').scrollIntoView({behavior:'smooth',block:'nearest'})})};
  next();box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
@@ -1157,7 +1161,7 @@ function startQA(c){
   else{const fr=isFr(q.a);body=`<div class="ansbox" id="ab"><span id="disp"></span><span class="cur"></span>${q.unit?`<span class="u">${q.unit}</span>`:''}</div><div class="keypad">${['7','8','9','⌫','4','5','6','/','1','2','3','C','0','✓'].map(k=>`<button class="key ${k==='✓'?'ok':k==='0'?'zero':/[⌫\/C]/.test(k)?'fn':''}" data-k="${k}" ${k==='/'&&!fr?'disabled':''}>${k}</button>`).join('')}</div>`}
   main.innerHTML=`<div class="play">${pbar(S.i,S.qs.length,S.score,`Câu ${S.i+1}/${S.qs.length}${S.streak>=2?` <span class="streak">🔥${S.streak}</span>`:''}`)}${secs?'<div class="tbar"><div id="tb" style="width:100%"></div></div>':''}<div class="qcard ${tv?'tv':''}"><span class="qtopic">${t.icon} ${t.name}</span><button class="hintbtn" id="hint" title="Gợi ý">💡</button><div class="qtext">${q.q}</div>${body}<div id="hb"></div></div></div>`;
   exitBtn();
-  $('#hint').onclick=()=>{SFX.click();hint=true;$('#hb').innerHTML=`<div class="hintbox" style="white-space:pre-line">💡 ${hintFor(q)}</div>`};
+  $('#hint').onclick=()=>{SFX.click();hint=true;$('#hb').innerHTML=`<div class="hintbox" style="white-space:pre-line">💡 ${fmtFr(hintFor(q))}</div>`};
   let tm=null,left=secs*10,lastTick=-1;
   const stop=()=>{if(tm){clearInterval(tm);tm=null}};CLEAN.push(stop);
   const answer=(ok,given)=>{stop();KEY=null;let gain=0;
@@ -1168,12 +1172,12 @@ function startQA(c){
   if(secs){tm=setInterval(()=>{left--;const tb=$('#tb');if(tb)tb.style.width=(left/(secs*10)*100)+'%';const sLeft=Math.ceil(left/10);if(sLeft<=5&&sLeft!==lastTick&&left>0){lastTick=sLeft;SFX.tick()}if(left<=0){if(c.game==='quiz')$$('.ch').forEach((x,j)=>{x.disabled=true;if(sameAns(q,cs[j]))x.classList.add('right');else x.classList.add('dim')});answer(false,'⏰')}},100)}
   if(c.game==='quiz'){const pc=bindChoices(main,q,cs,(ok,cc)=>answer(ok,cc));KEY=e=>{const i='1234'.indexOf(e.key)>=0?'1234'.indexOf(e.key):'abcd'.indexOf(e.key.toLowerCase());if(i>=0&&i<cs.length)pc(i)}}
   else{let v='';const disp=$('#disp'),ab=$('#ab');const fmt=x=>x.includes('/')?x:x.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
-   const press=k=>{if(k==='⌫')v=v.slice(0,-1);else if(k==='C')v='';else if(k==='/'){if(isFr(q.a)&&v&&!v.includes('/'))v+='/'}else if(k==='✓'){if(!v||v.endsWith('/')){ab.classList.remove('wrong');void ab.offsetWidth;ab.classList.add('wrong');SFX.bad();return}const ok=checkInput(q,v);ab.classList.add(ok?'right':'wrong');$$('.key').forEach(x=>x.disabled=true);answer(ok,v);return}else if(v.replace('/','').length<12)v+=k;SFX.click();disp.textContent=fmt(v)};
+   const press=k=>{if(k==='⌫')v=v.slice(0,-1);else if(k==='C')v='';else if(k==='/'){if(isFr(q.a)&&v&&!v.includes('/'))v+='/'}else if(k==='✓'){if(!v||v.endsWith('/')){ab.classList.remove('wrong');void ab.offsetWidth;ab.classList.add('wrong');SFX.bad();return}const ok=checkInput(q,v);ab.classList.add(ok?'right':'wrong');$$('.key').forEach(x=>x.disabled=true);answer(ok,v);return}else if(v.replace('/','').length<12)v+=k;SFX.click();disp.innerHTML=/^\d+\/\d+$/.test(v)?FR(...v.split('/')):fmt(v)};
    $$('.key').forEach(b=>b.onclick=()=>press(b.dataset.k));
    KEY=e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='/')press('/');else if(e.key==='Enter')press('✓');else if(e.key==='Escape')press('C')}}
  };
  const end=()=>{const n=S.qs.length,r=S.ok/n,st=r>=.9?3:r>=.7?2:r>=.5?1:0;
-  const rv=S.wrong.length?`<div class="review"><h3>📒 Xem lại câu sai</h3>${S.wrong.map(w=>`<div class="rv"><div class="q">${w.q.q}</div><div class="a">${w.given==='⏰'?'⏰ Hết giờ':'Em chọn: <b style="color:#dc2626">'+ansHTML(typeof w.given==='string'&&!isFr(w.given)&&/^\d+$/.test(w.given)?+w.given:w.given)+'</b>'} · Đáp án: <b style="color:#16a34a">${ansHTML(w.q.a)}${w.q.unit?' '+w.q.unit:''}</b>\n${w.q.ex}</div></div>`).join('')}</div>`:'';
+  const rv=S.wrong.length?`<div class="review"><h3>📒 Xem lại câu sai</h3>${S.wrong.map(w=>`<div class="rv"><div class="q">${w.q.q}</div><div class="a">${w.given==='⏰'?'⏰ Hết giờ':'Em chọn: <b style="color:#dc2626">'+ansHTML(typeof w.given==='string'&&!isFr(w.given)&&/^\d+$/.test(w.given)?+w.given:w.given)+'</b>'} · Đáp án: <b style="color:#16a34a">${ansHTML(w.q.a)}${w.q.unit?' '+w.q.unit:''}</b>\n${fmtFr(w.q.ex)}</div></div>`).join('')}</div>`:'';
   finish(c.game,st,titleBy(st),[['câu đúng',`${S.ok}/${n}`],['điểm',S.score]],rv)};
  show();
 }
@@ -1185,11 +1189,11 @@ function startTF(c){
  $('.track').style.visibility='hidden';exitBtn();
  const nextS=()=>{let n;do{n=tfGen(c.subj,c.topic,c.level)}while(S.cur&&n.st===S.cur.st);S.cur=n;const card=$('#tfc');card.className='tfcard';card.innerHTML=n.st;$('#tfe').textContent='';S.lock=false};
  const ans=v=>{if(S.lock)return;S.lock=true;S.total++;const ok=v===S.cur.ok;$('#tfc').classList.add(ok?'ok':'no');
-  if(ok){S.score++;SFX.ok();$('#sc').textContent=S.score;setTimeout(()=>S.left>0&&nextS(),380)}else{SFX.bad();S.wrong.push(S.cur);$('#tfe').innerHTML='👉 '+S.cur.ex;setTimeout(()=>S.left>0&&nextS(),1500)}};
+  if(ok){S.score++;SFX.ok();$('#sc').textContent=S.score;setTimeout(()=>S.left>0&&nextS(),380)}else{SFX.bad();S.wrong.push(S.cur);$('#tfe').innerHTML='👉 '+fmtFr(S.cur.ex);setTimeout(()=>S.left>0&&nextS(),1500)}};
  $('#bT').onclick=()=>ans(true);$('#bF').onclick=()=>ans(false);
  KEY=e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='d')ans(true);else if(e.key==='ArrowRight'||e.key.toLowerCase()==='s')ans(false)};
  const tm=setInterval(()=>{S.left--;$('#tt').textContent='⏱ '+S.left;if(S.left<=5&&S.left>0)SFX.tick();if(S.left<=0){clearInterval(tm);end()}},1000);CLEAN.push(()=>clearInterval(tm));
- const end=()=>{const st=S.score>=12?3:S.score>=8?2:S.score>=4?1:0;const rv=S.wrong.length?`<div class="review"><h3>📒 Xem lại câu sai</h3>${S.wrong.map(w=>`<div class="rv"><div class="q">${w.st}</div><div class="a">Đây là câu <b style="color:#16a34a">${w.ok?'ĐÚNG':'SAI'}</b>. ${w.ex}</div></div>`).join('')}</div>`:'';finish('tf',st,titleBy(st),[['câu đúng',S.score],['đã trả lời',S.total]],rv)};
+ const end=()=>{const st=S.score>=12?3:S.score>=8?2:S.score>=4?1:0;const rv=S.wrong.length?`<div class="review"><h3>📒 Xem lại câu sai</h3>${S.wrong.map(w=>`<div class="rv"><div class="q">${w.st}</div><div class="a">Đây là câu <b style="color:#16a34a">${w.ok?'ĐÚNG':'SAI'}</b>. ${fmtFr(w.ex)}</div></div>`).join('')}</div>`:'';finish('tf',st,titleBy(st),[['câu đúng',S.score],['đã trả lời',S.total]],rv)};
  nextS();
 }
 
